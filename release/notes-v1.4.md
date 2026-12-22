@@ -8,4 +8,4 @@ A cleaner setup screen redesigned to match One UI.
 - One UI-style switch with the One UI blue accent
 - Everything lines up on one grid, with less text on screen
 - Softer sunrise gradient on the app icon
-- Still about 40 KB, no internet permission, no Shizuku, ADB or root
+- About 50 KB, no internet permission, no Shizuku, ADB or root

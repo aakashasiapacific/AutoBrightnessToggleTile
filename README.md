@@ -23,7 +23,7 @@ One UI hides adaptive brightness behind the ⋮ menu next to the brightness slid
   - grant the permission
   - add the tile to the quick panel in one tap (Android 13+)
   - flip adaptive brightness with a live switch
-- **Tiny and private.** The APK is about 40 KB. It has no internet permission, no ads and no tracking.
+- **Tiny and private.** The APK is about 50 KB. It has no internet permission, no ads and no tracking.
 
 ## Install
 
