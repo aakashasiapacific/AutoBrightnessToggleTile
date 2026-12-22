@@ -110,7 +110,7 @@ public class AutoBrightnessTileService extends TileService {
         String status = !canWrite ? getString(R.string.tile_setup)
                 : getString(auto ? R.string.tile_on : R.string.tile_off);
 
-        tile.setIcon(Icon.createWithResource(this, R.drawable.ic_tile));
+        tile.setIcon(Icon.createWithResource(this, TileIcon.current(this).drawable));
         tile.setLabel(getString(R.string.tile_label));
         tile.setState(canWrite && auto ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
         if (Build.VERSION.SDK_INT >= 29) tile.setSubtitle(status);

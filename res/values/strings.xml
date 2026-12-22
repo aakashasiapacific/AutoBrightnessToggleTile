@@ -12,8 +12,14 @@
     <string name="allow">Allow</string>
     <string name="add">Add</string>
 
+    <string name="section_icon">Tile icon</string>
+    <string name="icon_classic">Classic</string>
+    <string name="icon_auto">Auto Sun</string>
+    <string name="icon_sunrise">Sunrise A</string>
+    <string name="icon_glow">Glow</string>
+
     <string name="row_auto">Adaptive brightness</string>
-    <string name="footer_control">Long-press the tile in your quick panel for Display settings.</string>
+    <string name="footer_control">Long-press the tile for Display settings.</string>
 
     <string name="version_line">Version 1.4</string>
 

@@ -25,6 +25,9 @@ final class OneUiSwitch extends View {
         void onToggle(OneUiSwitch view, boolean checked);
     }
 
+    /** Touch area (dp) on each side of the 52dp track. */
+    static final int SIDE = 4;
+
     private static final ArgbEvaluator ARGB = new ArgbEvaluator();
 
     private final Paint fillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -129,7 +132,7 @@ final class OneUiSwitch extends View {
 
     @Override
     protected void onMeasure(int widthSpec, int heightSpec) {
-        setMeasuredDimension(resolveSize(Math.round(60 * density), widthSpec),
+        setMeasuredDimension(resolveSize(Math.round((52 + 2 * SIDE) * density), widthSpec),
                 resolveSize(Math.round(48 * density), heightSpec));
     }
 

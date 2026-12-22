@@ -44,10 +44,12 @@ public class MainActivity extends Activity {
 
     private static final int MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT;
-    /** Shared grid (dp): left edge inside cards, icon size, icon-to-text gap. */
+    /** Shared grid (dp): card margin, left edge inside cards, icon size, icon-to-text gap, picker circle. */
+    private static final int MARGIN = 16;
     private static final int INSET = 20;
     private static final int ICON = 40;
     private static final int GAP = 16;
+    private static final int CHOICE = 56;
 
     private boolean dark;
     private int cBg, cCell, cLabel, cSecondary, cTertiary, cSeparator, cHighlight;
@@ -66,16 +68,27 @@ public class MainActivity extends Activity {
     private OneUiSwitch autoSwitch;
     private TextView autoStatus;
     private GradientDrawable autoBubble;
+    private ImageView autoGlyph;
     private View setupHeader;
     private LinearLayout setupCard;
     private View setupDivider;
+    private final Choice[] choices = new Choice[TileIcon.values().length];
     private int navBottom;
     private ContentObserver observer;
 
     private static final class Row {
         LinearLayout view;
         GradientDrawable bubble;
+        ImageView glyph;
         TextView sub;
+    }
+
+    /** One design in the tile icon picker. */
+    private static final class Choice {
+        View view;
+        GradientDrawable bubble;
+        ImageView glyph;
+        TextView label;
     }
 
     // ---------------------------------------------------------------- lifecycle
@@ -131,6 +144,21 @@ public class MainActivity extends Activity {
         autoSwitch.setChecked(auto, animate);
         autoStatus.setText(auto ? R.string.tile_on : R.string.tile_off);
         autoBubble.setColor(auto ? cOrange : cGray);
+        showTileIcon();
+    }
+
+    /** The picked design looks like a tile that is on; the others look like tiles that are off. */
+    private void showTileIcon() {
+        TileIcon current = TileIcon.current(this);
+        autoGlyph.setImageResource(current.drawable);
+        for (TileIcon icon : TileIcon.values()) {
+            Choice c = choices[icon.ordinal()];
+            boolean picked = icon == current;
+            c.view.setSelected(picked);
+            c.bubble.setColor(picked ? cBlue : cHighlight);
+            c.glyph.setImageTintList(ColorStateList.valueOf(picked ? Color.WHITE : cSecondary));
+            c.label.setTextColor(picked ? cBlue : cSecondary);
+        }
     }
 
     private void onAutoToggled(boolean on) {
@@ -167,7 +195,7 @@ public class MainActivity extends Activity {
                     sbm.requestAddTileService(
                             new ComponentName(this, AutoBrightnessTileService.class),
                             getString(R.string.tile_label),
-                            Icon.createWithResource(this, R.drawable.ic_tile),
+                            Icon.createWithResource(this, TileIcon.current(this).drawable),
                             getMainExecutor(),
                             new Consumer<Integer>() {
                                 @Override
@@ -267,8 +295,10 @@ public class MainActivity extends Activity {
         LinearLayout control = card();
         Row autoRow = row(R.drawable.ic_tile, cGray, R.string.row_auto);
         autoBubble = autoRow.bubble;
+        autoGlyph = autoRow.glyph;
+        autoGlyph.setPadding(dp(6), dp(6), dp(6), dp(6)); // same glyph-to-circle ratio as the real tile
         autoStatus = autoRow.sub;
-        autoRow.view.setPadding(dp(INSET), dp(12), dp(10), dp(12));
+        autoRow.view.setPadding(dp(INSET), dp(12), dp(INSET - OneUiSwitch.SIDE), dp(12));
         autoSwitch = new OneUiSwitch(this, cBlue, cSwitchOff);
         autoSwitch.setContentDescription(getString(R.string.row_auto));
         autoSwitch.setListener(new OneUiSwitch.Listener() {
@@ -306,6 +336,21 @@ public class MainActivity extends Activity {
         });
         setupCard.addView(tileRow.view, new LinearLayout.LayoutParams(MATCH, WRAP));
         content.addView(setupCard, new LinearLayout.LayoutParams(MATCH, WRAP));
+
+        // Tile icon card: tap a design to use it for the tile
+        content.addView(sectionHeader(R.string.section_icon));
+        LinearLayout picker = card();
+        picker.setOrientation(LinearLayout.HORIZONTAL);
+        // Side padding that puts the outer circles exactly on the INSET line for this screen width
+        float cardWidth = getResources().getConfiguration().screenWidthDp - 2 * MARGIN;
+        int side = dp(Math.max(0f, (INSET + CHOICE / 2f - cardWidth / 8f) * 4f / 3f));
+        picker.setPadding(side, dp(8), side, dp(8));
+        for (final TileIcon icon : TileIcon.values()) {
+            Choice c = choice(icon);
+            choices[icon.ordinal()] = c;
+            picker.addView(c.view, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        }
+        content.addView(picker, new LinearLayout.LayoutParams(MATCH, WRAP));
 
         content.addView(footer(R.string.footer_control));
 
@@ -405,7 +450,7 @@ public class MainActivity extends Activity {
             lp.height = navBottom;
             nav.setLayoutParams(lp);
         }
-        content.setPadding(dp(16) + left, navBottom + dp(4), dp(16) + right, bottom + dp(36));
+        content.setPadding(dp(MARGIN) + left, navBottom + dp(4), dp(MARGIN) + right, bottom + dp(36));
         updateNav();
     }
 
@@ -450,6 +495,7 @@ public class MainActivity extends Activity {
         icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
         icon.setPadding(dp(9), dp(9), dp(9), dp(9));
         v.addView(icon, new LinearLayout.LayoutParams(dp(ICON), dp(ICON)));
+        r.glyph = icon;
 
         LinearLayout labels = new LinearLayout(this);
         labels.setOrientation(LinearLayout.VERTICAL);
@@ -466,6 +512,39 @@ public class MainActivity extends Activity {
 
         r.view = v;
         return r;
+    }
+
+    /** A design as a round quick panel tile (glyph half as wide as the circle) with its name below. */
+    private Choice choice(final TileIcon icon) {
+        final Choice c = new Choice();
+        LinearLayout v = new LinearLayout(this);
+        v.setOrientation(LinearLayout.VERTICAL);
+        v.setGravity(Gravity.CENTER_HORIZONTAL);
+        v.setPadding(0, dp(12), 0, dp(12));
+
+        c.glyph = new ImageView(this);
+        c.bubble = new GradientDrawable();
+        c.bubble.setShape(GradientDrawable.OVAL);
+        c.glyph.setBackground(c.bubble);
+        c.glyph.setImageResource(icon.drawable);
+        c.glyph.setPadding(dp(9), dp(9), dp(9), dp(9));
+        v.addView(c.glyph, new LinearLayout.LayoutParams(dp(CHOICE), dp(CHOICE)));
+
+        c.label = text(getString(icon.label), 13, cSecondary, 500);
+        c.label.setGravity(Gravity.CENTER);
+        c.label.setSingleLine(true);
+        c.label.setEllipsize(TextUtils.TruncateAt.END);
+        v.addView(c.label, margins(MATCH, WRAP, 0, dp(8), 0, 0));
+
+        v.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                icon.use(MainActivity.this);
+                showTileIcon();
+            }
+        });
+        c.view = v;
+        return c;
     }
 
     /** Tonal blue action pill at the end of a setup row; the row has no status line. */

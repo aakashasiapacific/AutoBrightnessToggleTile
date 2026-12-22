@@ -17,6 +17,7 @@ One UI hides adaptive brightness behind the ⋮ menu next to the brightness slid
 
 - **One-tap toggle.** Tap the tile to turn adaptive brightness on or off. The subtitle reads **On** or **Off**.
 - **Always in sync.** The tile updates when you change the setting somewhere else, such as Samsung's own brightness menu.
+- **Four tile icons.** Pick the design you like in the app: Classic, Auto Sun, Sunrise A or Glow.
 - **Long-press shortcut.** Long-press the tile to go straight to Display settings.
 - **Guided setup screen** (One UI style, light and dark):
   - grant the permission
@@ -94,6 +95,7 @@ src/com/kasana/autobrightness/
   OneUiSwitch.java                  One UI-style switch view
   TilePrefsActivity.java           long-press → Display settings
   Brightness.java                  reads/writes the brightness mode
+  TileIcon.java                    tile icon designs and the picked one
 res/                               icons, strings, themes (light + dark)
 NOTICE                             third-party license notes
 release/                           signed release APKs and their notes
