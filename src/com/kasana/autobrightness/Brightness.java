@@ -55,7 +55,7 @@ final class Brightness {
         prefs(c).edit().putBoolean(KEY_TILE_ADDED, added).apply();
     }
 
-    private static SharedPreferences prefs(Context c) {
+    static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 }
